@@ -57,6 +57,16 @@ contract UrbanMoveTaxi {
     }
 
     
-    
+      // ---------------- Ride lifecycle ----------------
+
+    function requestRide(address _driver, bytes32 _pickupHash, bytes32 _dropoffHash) public payable {  
+        require(verifiedDrivers[_driver], "Driver is not verified.");          
+        require(_driver != msg.sender, "You cannot book yourself.");          
+        require(msg.value > 0, "Fare must be greater than zero.");             
+
+        rides[rideCount] = Ride(msg.sender, _driver, msg.value, _pickupHash, _dropoffHash, Status.Requested); 
+        emit RideRequested(rideCount, msg.sender, _driver, msg.value);          
+        rideCount++;                                                           
+    }
     } 
 
