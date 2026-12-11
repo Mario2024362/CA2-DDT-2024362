@@ -32,10 +32,30 @@ contract UrbanMoveTaxi {
     modifier onlyOwner() {                                
         require(msg.sender == owner, "Only the owner can perform this action.");
         _;
+
+    }
+   
+    modifier validRide(uint256 _rideId) {                 // Check that the ride exists.
+        require(_rideId < rideCount, "Invalid ride ID.");
+        _;
     }
 
-    
-    
+    constructor() {                                      
+        owner = msg.sender;                               
+    }
+
+    // ---------------- Driver management ----------------
+
+    function registerDriver(address _driver) public onlyOwner {     
+        verifiedDrivers[_driver] = true;                            
+        emit DriverRegistered(_driver);                             
+    }
+
+    function removeDriver(address _driver) public onlyOwner {      
+        verifiedDrivers[_driver] = false;                           
+        emit DriverRemoved(_driver);
+    }
+
     
     
     } 
