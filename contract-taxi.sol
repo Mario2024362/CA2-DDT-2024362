@@ -68,5 +68,21 @@ contract UrbanMoveTaxi {
         emit RideRequested(rideCount, msg.sender, _driver, msg.value);          
         rideCount++;                                                           
     }
+
+     function acceptRide(uint256 _rideId) public validRide(_rideId) {           // Driver accepts the booking.
+        Ride storage ride = rides[_rideId];                                     // Access the ride in storage.
+        require(msg.sender == ride.driver, "Only the assigned driver can do this.");
+        require(ride.status == Status.Requested, "Ride is not in Requested state.");
+        ride.status = Status.Accepted;                                          // Update the state.
+        emit RideAccepted(_rideId);
+    }
+
+    function completeRide(uint256 _rideId) public validRide(_rideId) {         
+        Ride storage ride = rides[_rideId];
+        require(msg.sender == ride.driver, "Only the assigned driver can do this.");
+        require(ride.status == Status.Accepted, "Ride is not in Accepted state.");
+        ride.status = Status.Completed;
+        emit RideCompleted(_rideId);
+    }
     } 
 
