@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;                                   // Use a Solidity 0.8.x compiler.
+
+
+
+contract UrbanMoveTaxi {                               
+
+    address public owner;                                 
+    uint256 public rideCount;                             
+
+    enum Status { Requested, Accepted, Completed, Paid, Cancelled }   // Possible states of a ride.
+
+    struct Ride {                                         
+        address passenger;                                
+        address driver;                                   
+        uint256 fare;                                    
+        bytes32 pickupHash;                             
+        bytes32 dropoffHash;                              
+        Status status;                                    
+    }
+    mapping(uint256 => Ride) public rides;                // Look up rides by ID.
+    mapping(address => bool) public verifiedDrivers;      // True if the driver has a valid NTA licence.
+
+    event DriverRegistered(address driver);                                     // Log a new verified driver.
+    event DriverRemoved(address driver);                                        // Log a removed driver.
+    event RideRequested(uint256 rideId, address passenger, address driver, uint256 fare);   // Log a booking.
+    event RideAccepted(uint256 rideId);                                         // Log when the driver accepts.
+    event RideCompleted(uint256 rideId);                                        // Log when the journey ends.
+    event PaymentReleased(uint256 rideId, address driver, uint256 amount);      // Log the payment to the driver.
+    event RideCancelled(uint256 rideId, uint256 refund, uint256 fee);           // Log a cancellation.
+
+    modifier onlyOwner() {                                
+        require(msg.sender == owner, "Only the owner can perform this action.");
+        _;
+    }
+
+    
+    
+    
+    
+    } 
+
