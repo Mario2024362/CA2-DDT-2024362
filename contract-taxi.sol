@@ -69,11 +69,11 @@ contract UrbanMoveTaxi {
         rideCount++;                                                           
     }
 
-     function acceptRide(uint256 _rideId) public validRide(_rideId) {           // Driver accepts the booking.
-        Ride storage ride = rides[_rideId];                                     // Access the ride in storage.
+     function acceptRide(uint256 _rideId) public validRide(_rideId) {           
+        Ride storage ride = rides[_rideId];                                     
         require(msg.sender == ride.driver, "Only the assigned driver can do this.");
         require(ride.status == Status.Requested, "Ride is not in Requested state.");
-        ride.status = Status.Accepted;                                          // Update the state.
+        ride.status = Status.Accepted;                                          
         emit RideAccepted(_rideId);
     }
 
@@ -84,5 +84,28 @@ contract UrbanMoveTaxi {
         ride.status = Status.Completed;
         emit RideCompleted(_rideId);
     }
-    } 
+      function confirmPayment(uint256 _rideId) public validRide(_rideId) {       // Passenger confirms and the driver is paid.
+        Ride storage ride = rides[_rideId];
+        require(msg.sender == ride.passenger, "Only the passenger can confirm payment.");
+        require(ride.status == Status.Completed, "Ride is not completed yet.");
 
+        uint256 amount = ride.fare;                                             // Read the fare.
+        ride.fare = 0;                                                          // Clear it before sending Ether (safe pattern).
+        ride.status = Status.Paid;                                              // Update the state.
+        (bool sent, ) = payable(ride.driver).call{value: amount}("");           
+        require(sent, "Payment failed.");                                       
+        emit PaymentReleased(_rideId, ride.driver, amount);
+    }
+
+    function cancelRide(uint256 _rideId) public validRide(_rideId) {        
+        Ride storage ride = rides[_rideId];
+        require(msg.sender == ride.passenger, "Only the passenger can cancel.");
+        require(ride.status == Status.Requested || ride.status == Status.Accepted, "Ride cannot be cancelled now.");
+
+        uint256 fee = 0;                                                        
+        if (ride.status == Status.Accepted) {
+            fee = ride.fare * 10 / 100;                                         
+        }
+    
+    }
+}
