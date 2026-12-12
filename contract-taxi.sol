@@ -106,6 +106,30 @@ contract UrbanMoveTaxi {
         if (ride.status == Status.Accepted) {
             fee = ride.fare * 10 / 100;                                         
         }
-    
+    uint256 refund = ride.fare - fee;                                       // The rest goes back to the passenger.
+
+        ride.fare = 0;                                                          // Clear the fare before sending Ether.
+        ride.status = Status.Cancelled;
+
+        (bool ok1, ) = payable(ride.passenger).call{value: refund}("");         // Refund the passenger.
+        require(ok1, "Refund failed.");
+        if (fee > 0) {
+            (bool ok2, ) = payable(ride.driver).call{value: fee}("");           // Pay the cancellation fee to the driver.
+            require(ok2, "Fee payment failed.");
+        }
+        emit RideCancelled(_rideId, refund, fee);
+    }
+
+    // ---------------- View functions (not recorded on the blockchain) ----------------
+
+    function getRide(uint256 _rideId) public view validRide(_rideId)
+        returns (address passenger, address driver, uint256 fare, Status status)
+    {
+        Ride storage ride = rides[_rideId];
+        return (ride.passenger, ride.driver, ride.fare, ride.status);
+    }
+
+    function getContractBalance() public view returns (uint256) {               // Money currently held in escrow.
+        return address(this).balance;
     }
 }
